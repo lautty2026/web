@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-pitch-950 text-chalk-100 font-body antialiased;
+    background-image: var(--tw-gradient-stadium, none);
+  }
+
+  ::selection {
+    @apply bg-grass-500/40 text-chalk-100;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-pitch-950;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-pitch-700 rounded-full;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-grass-400 ring-offset-2 ring-offset-pitch-950;
+  }
+}
+
+@layer components {
+  /* Fondo "cancha nocturna": glow verde arriba + líneas verticales tenues, como
+     las marcas de un campo visto desde una tribuna alta. */
+  .stadium-bg {
+    @apply bg-pitch-950 bg-stadium-glow bg-pitch-lines;
+  }
+
+  /* Tarjeta estilo "carnet/figurita" de jugador: borde perforado ilusorio
+     logrado con un gradient radial repetido en los bordes laterales. */
+  .player-card {
+    @apply relative rounded-card border border-pitch-600 bg-gradient-to-b from-pitch-800 to-pitch-900 shadow-2xl shadow-black/40;
+  }
+
+  .player-card::before,
+  .player-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    background-image: radial-gradient(circle, rgba(7, 15, 11, 1) 3px, transparent 3.5px);
+    background-size: 14px 18px;
+    background-repeat: repeat-y;
+  }
+  .player-card::before {
+    left: -7px;
+  }
+  .player-card::after {
+    right: -7px;
+  }
+
+  .jersey-number-watermark {
+    @apply pointer-events-none absolute font-display leading-none text-pitch-700/40;
+    font-size: 11rem;
+  }
+}
