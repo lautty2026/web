@@ -1,5 +1,5 @@
 "use client";
-
+ 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toPng } from "html-to-image";
@@ -11,27 +11,27 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useGameStore } from "@/store/useGameStore";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { Download, RotateCcw, Save } from "lucide-react";
-
+ 
 export default function ResumenPage() {
   const router = useRouter();
   const career = useGameStore((s) => s.career);
   const resetCareer = useGameStore((s) => s.resetCareer);
-
+ 
   const [mounted, setMounted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-
+ 
   useEffect(() => setMounted(true), []);
-
+ 
   useEffect(() => {
     if (!mounted) return;
     if (!career || !career.finished) {
       router.replace(career ? "/carrera" : "/crear-jugador");
     }
   }, [mounted, career, router]);
-
+ 
   if (!mounted || !career || !career.finished) {
     return (
       <>
@@ -40,9 +40,9 @@ export default function ResumenPage() {
       </>
     );
   }
-
+ 
   const { player, rival, log } = career;
-
+ 
   async function handleDownload() {
     if (!cardRef.current) return;
     const dataUrl = await toPng(cardRef.current, { pixelRatio: 2 });
@@ -51,8 +51,14 @@ export default function ResumenPage() {
     link.href = dataUrl;
     link.click();
   }
-
+ 
   async function handleSave() {
+    // Capturamos career en una constante local antes de cualquier await.
+    // Así TypeScript sabe que no es null en todo el bloque, independientemente
+    // de si el estado del componente cambia durante las suspensiones del async.
+    const snapshot = career;
+    if (!snapshot) return;
+ 
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     setSaving(true);
@@ -71,9 +77,9 @@ export default function ResumenPage() {
         peak_market_value: player.peakMarketValue,
         titles: player.titles.length,
         final_club: player.currentClubId,
-        is_daily_run: career.isDailyRun,
-        seed: career.seed,
-        full_state: career,
+        is_daily_run: snapshot.isDailyRun,
+        seed: snapshot.seed,
+        full_state: snapshot,
       });
       if (error) throw error;
       setSaved(true);
@@ -83,12 +89,12 @@ export default function ResumenPage() {
       setSaving(false);
     }
   }
-
+ 
   function handlePlayAgain() {
     resetCareer();
     router.push("/crear-jugador");
   }
-
+ 
   return (
     <>
       <Header />
@@ -99,7 +105,7 @@ export default function ResumenPage() {
             {player.retirementReason ?? "Carrera finalizada"}
           </h1>
         </div>
-
+ 
         <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1fr]">
           <div>
             <ShareCard ref={cardRef} player={player} rival={rival} peakOverall={player.peakOverall} peakMarketValue={player.peakMarketValue} />
@@ -121,7 +127,7 @@ export default function ResumenPage() {
             </div>
             {saveError && <p className="mt-2 text-center text-sm text-redcard-500">{saveError}</p>}
           </div>
-
+ 
           <div>
             <Card>
               <CardContent className="pt-5">
@@ -139,3 +145,4 @@ export default function ResumenPage() {
     </>
   );
 }
+ 
